@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Secret Space</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slatebg: '#0f1117',
+                        cardbg: '#161922',
+                        roseAccent: '#f43f5e',
+                        roseSoft: '#fb7185',
+                        roseGlow: 'rgba(244, 63, 94, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a sleek mobile-app feel */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(244, 63, 94, 0.4);
+        }
+
+        /* Subtle background gradient glow */
+        .ambient-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.12) 0%, rgba(15, 17, 23, 0) 60%);
+        }
+
+        /* Message entrance animation */
+        @keyframes msgPop {
+            0% {
+                opacity: 0;
+                transform: translateY(8px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .msg-animate {
+            animation: msgPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Hide scrollbars on emoji bar while keeping scrollable */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slatebg text-slate-100 font-sans antialiased h-[100dvh] w-screen overflow-hidden flex flex-col selection:bg-rose-500/30 selection:text-rose-200">
+
+    <!-- Ambient Top Glow -->
+    <div class="fixed inset-0 ambient-glow pointer-events-none z-0"></div>
+
+    <!-- ========================================== -->
+    <!-- 1. HARMLESS CALCULATOR COVER (PANIC SCREEN) -->
+    <!-- ========================================== -->
+    <div id="panic-screen" class="hidden fixed inset-0 z-50 bg-[#0d0d0d] flex flex-col justify-between p-4 sm:p-6 select-none">
+        <!-- Top tiny invisible trigger hint / status -->
+        <div class="flex justify-between items-center text-neutral-500 text-xs px-2">
+            <span>Calculator</span>
+            <button id="unlock-calc-btn" class="text-neutral-700 hover:text-neutral-400 transition-colors p-1" title="Return">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Calculator Display -->
+        <div class="flex-1 flex flex-col justify-end items-end px-4 pb-6">
+            <div id="calc-history" class="text-neutral-500 text-lg min-h-[28px]"></div>
+            <div id="calc-display" class="text-white text-6xl font-light tracking-tight truncate w-full text-right">0</div>
+        </div>
+
+        <!-- Calculator Keypad -->
+        <div class="grid grid-cols-4 gap-3 max-w-md mx-auto w-full pb-4">
+            <button class="calc-btn bg-neutral-700 hover:bg-neutral-600 text-white rounded-full h-16 sm:h-20 text-2xl font-medium transition active:scale-95" data-val="C">AC</button>
+            <button class="calc-btn bg-neutral-700 hover:bg-neutral-600 text-white rounded-full h-16 sm:h-20 text-2xl font-medium transition active:scale-95" data-val="+/-">±</button>
+            <button class="calc-btn bg-neutral-700 hover:bg-neutral-600 text-white rounded-full h-16 sm:h-20 text-2xl font-medium transition active:scale-95" data-val="%">%</button>
+            <button class="calc-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full h-16 sm:h-20 text-3xl font-medium transition active:scale-95" data-val="/">÷</button>
+
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="7">7</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="8">8</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="9">9</button>
+            <button class="calc-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full h-16 sm:h-20 text-3xl font-medium transition active:scale-95" data-val="*">×</button>
+
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="4">4</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="5">5</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="6">6</button>
+            <button class="calc-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full h-16 sm:h-20 text-3xl font-medium transition active:scale-95" data-val="-">−</button>
+
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="1">1</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="2">2</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val="3">3</button>
+            <button class="calc-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full h-16 sm:h-20 text-3xl font-medium transition active:scale-95" data-val="+">+</button>
+
+            <button class="calc-btn col-span-2 bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal text-left pl-8 transition active:scale-95" data-val="0">0</button>
+            <button class="calc-btn bg-neutral-800 hover:bg-neutral-700 text-white rounded-full h-16 sm:h-20 text-2xl font-normal transition active:scale-95" data-val=".">.</button>
+            <button class="calc-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full h-16 sm:h-20 text-3xl font-medium transition active:scale-95" data-val="=">=</button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. PASSCODE / SECRET ROOM LOCK SCREEN      -->
+    <!-- ========================================== -->
+    <div id="lock-screen" class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-cardbg/90 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <!-- Header Icon & Title -->
+            <div class="flex flex-col items-center text-center mb-8">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-500/20 to-pink-500/10 border border-rose-500/30 flex items-center justify-center mb-4 shadow-lg shadow-rose-500/10">
+                    <i data-lucide="heart-handshake" class="w-8 h-8 text-rose-400"></i>
+                </div>
+                <h1 class="text-2xl font-semibold tracking-tight text-white">Just Us Two</h1>
+                <p class="text-sm text-slate-400 mt-1.5">Enter your shared secret code to unlock your private chat.</p>
+            </div>
+
+            <!-- Form -->
+            <form id="join-form" class="space-y-4">
+                <div>
+                    <label for="nickname-input" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Your Nickname</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="text"
+                            id="nickname-input"
+                            required
+                            maxlength="24"
+                            placeholder="e.g., Alex or Sam"
+                            class="w-full bg-slatebg/80 border border-white/10 focus:border-rose-500/60 focus:ring-2 focus:ring-rose-500/20 rounded-2xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none transition"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="passphrase-input" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5 ml-1">Secret Room Code / PIN</label>
+                    <div class="relative">
+                        <i data-lucide="key-round" class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="password"
+                            id="passphrase-input"
+                            required
+                            minlength="4"
+                            placeholder="Shared secret passphrase"
+                            class="w-full bg-slatebg/80 border border-white/10 focus:border-rose-500/60 focus:ring-2 focus:ring-rose-500/20 rounded-2xl py-3.5 pl-11 pr-12 text-sm text-white placeholder-slate-500 outline-none transition"
+                        />
+                        <button type="button" id="toggle-pass-btn" class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-slate-300 transition">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="lock-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2 text-center"></div>
+
+                <button
+                    type="submit"
+                    id="join-btn"
+                    class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white font-medium rounded-2xl py-3.5 px-4 shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed mt-2"
+                >
+                    <span>Unlock Private Space</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Footer Note -->
+            <div class="mt-6 pt-5 border-t border-white/5 flex items-center justify-between text-xs text-slate-500">
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400/80"></i>
+                    Room-isolated
+                </span>
+                <button id="quick-calc-btn" class="hover:text-slate-300 transition flex items-center gap-1">
+                    <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                    Calculator Mode
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. MAIN PRIVATE CHAT INTERFACE             -->
+    <!-- ========================================== -->
+    <div id="chat-screen" class="hidden relative z-10 flex-1 flex flex-col h-full w-full max-w-2xl mx-auto sm:border-x border-white/5 bg-slatebg/60 backdrop-blur-sm">
+        
+        <!-- Top Header -->
+        <header class="shrink-0 h-16 px-4 bg-cardbg/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0">
+                    <i data-lucide="heart" class="w-5 h-5 text-white fill-white/80"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 id="room-header-title" class="text-sm font-semibold text-white truncate flex items-center gap-1.5">
+                        Our Secret Room
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Connected Live"></span>
+                    </h2>
+                    <p id="user-header-subtitle" class="text-xs text-rose-300/80 truncate">Signed in</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                    id="lock-room-btn"
+                    title="Lock Room"
+                    class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition active:scale-95"
+                >
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+                <button
+                    id="panic-btn"
+                    title="Panic Cover (Calculator)"
+                    class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 hover:text-rose-200 text-xs font-medium flex items-center gap-1.5 transition active:scale-95"
+                >
+                    <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Hide</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Messages Feed -->
+        <main id="messages-container" class="flex-1 overflow-y-auto px-4 py-5 space-y-3 scroll-smooth">
+            <!-- Empty state placeholder (hidden once messages load) -->
+            <div id="empty-chat-state" class="h-full flex flex-col items-center justify-center text-center px-6 opacity-75">
+                <div class="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-3">
+                    <i data-lucide="sparkles" class="w-6 h-6 text-rose-400"></i>
+                </div>
+                <p class="text-sm font-medium text-slate-200">Your private space is ready</p>
+                <p class="text-xs text-slate-400 mt-1 max-w-xs">Send a message below. Only the two of you who know this secret code can see what’s here.</p>
+            </div>
+        </main>
+
+        <!-- Emoji Quick-Picker Bar -->
+        <div class="shrink-0 px-3 pt-2 bg-cardbg/90 border-t border-white/5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1.5" id="emoji-bar">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Message Input Footer -->
+        <footer class="shrink-0 p-3 pt-1 bg-cardbg/90 backdrop-blur-md">
+            <form id="message-form" class="flex items-end gap-2">
+                <div class="flex-1 bg-slatebg border border-white/10 focus-within:border-rose-500/50 focus-within:ring-2 focus-within:ring-rose-500/15 rounded-2xl flex items-center px-3 py-1 transition">
+                    <textarea
+                        id="message-input"
+                        rows="1"
+                        placeholder="Write something sweet..."
+                        class="w-full bg-transparent text-sm text-white placeholder-slate-500 py-2.5 outline-none resize-none max-h-32 leading-relaxed"
+                    ></textarea>
+                </div>
+                <button
+                    type="submit"
+                    id="send-btn"
+                    class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white flex items-center justify-center shadow-lg shadow-rose-500/20 transition active:scale-95 disabled:opacity-50"
+                >
+                    <i data-lucide="send" class="w-4 h-4 translate-x-[-1px]"></i>
+                </button>
+            </form>
+        </footer>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FIREBASE & APP LOGIC                       -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Environment Firebase configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // App State
+        let currentUser = null;
+        let currentNickname = '';
+        let currentRoomHash = '';
+        let unsubscribeMessages = null;
+
+        // DOM Elements
+        const lockScreen = document.getElementById('lock-screen');
+        const chatScreen = document.getElementById('chat-screen');
+        const panicScreen = document.getElementById('panic-screen');
+        const joinForm = document.getElementById('join-form');
+        const nicknameInput = document.getElementById('nickname-input');
+        const passphraseInput = document.getElementById('passphrase-input');
+        const togglePassBtn = document.getElementById('toggle-pass-btn');
+        const lockError = document.getElementById('lock-error');
+        const joinBtn = document.getElementById('join-btn');
+        const messagesContainer = document.getElementById('messages-container');
+        const emptyChatState = document.getElementById('empty-chat-state');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+        const userHeaderSubtitle = document.getElementById('user-header-subtitle');
+        const lockRoomBtn = document.getElementById('lock-room-btn');
+        const panicBtn = document.getElementById('panic-btn');
+        const quickCalcBtn = document.getElementById('quick-calc-btn');
+        const unlockCalcBtn = document.getElementById('unlock-calc-btn');
+        const emojiBar = document.getElementById('emoji-bar');
+
+        // Quick Emoji List
+        const quickEmojis = ['❤️', '😘', '🥺', '🥰', '😊', '✨', '🤗', '💕', '😍', '🙈', '💖', '🌙', '😂', '😭', '👍', '🌹'];
+        quickEmojis.forEach(emoji => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = emoji;
+            btn.className = 'text-lg px-2 py-1 rounded-xl hover:bg-white/10 active:scale-90 transition shrink-0';
+            btn.addEventListener('click', () => {
+                messageInput.value += emoji;
+   
